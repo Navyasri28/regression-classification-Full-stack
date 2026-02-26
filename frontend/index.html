@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus ML | Advanced Model Evaluation</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>Nexus ML Studio V2</h1>
+        <p>Dynamic Datasets & Multi-Algorithm Models</p>
+    </header>
+
+    <div class="container">
+        <!-- Regression Card -->
+        <div class="card">
+            <h2><i class="fa-solid fa-chart-line"></i> Regression Algorithms</h2>
+
+            <div class="form-group">
+                <label for="reg-dataset-type">Dataset Source</label>
+                <select id="reg-dataset-type" onchange="toggleDatasetInput('reg')">
+                    <option value="default">Default Example (Diabetes Dataset)</option>
+                    <option value="upload">Upload Custom CSV</option>
+                </select>
+            </div>
+
+            <div class="form-group hidden" id="reg-upload-group">
+                <label for="reg-file">Upload CSV File</label>
+                <input type="file" id="reg-file" accept=".csv">
+
+                <label for="reg-target-col" style="margin-top: 10px;">Target Column Name</label>
+                <input type="text" id="reg-target-col" placeholder="Name of column to predict">
+            </div>
+
+            <div class="form-group">
+                <label for="reg-model-type">Select Algorithm</label>
+                <select id="reg-model-type">
+                    <option value="linear">Linear Regression</option>
+                    <option value="random_forest">Random Forest Regressor</option>
+                    <option value="decision_tree">Decision Tree Regressor</option>
+                    <option value="gradient_boosting">Gradient Boosting Regressor</option>
+                    <option value="svr">Support Vector Regressor (SVR)</option>
+                    <option value="knn">K-Nearest Neighbors Regressor</option>
+                </select>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-primary" id="btn-train-reg" onclick="trainRegression()">
+                    <span>Train & Evaluate Model</span>
+                    <div class="loading" id="load-train-reg"></div>
+                </button>
+            </div>
+
+            <div class="results-area">
+                <h3>Model Metrics</h3>
+                <div class="result-content" id="reg-metrics-out">Awaiting training...</div>
+
+                <div id="reg-charts-container" style="display: none; margin-top: 1.5rem;">
+                    <h4 style="margin-bottom: 10px; color: var(--text-color);">Actual vs Predicted</h4>
+                    <canvas id="reg-scatter-chart" width="400" height="250"></canvas>
+
+                    <div id="reg-feature-importance-wrapper" style="display: none; margin-top: 1.5rem;">
+                        <h4 style="margin-bottom: 10px; color: var(--text-color);">Feature Importance (Top 10)</h4>
+                        <canvas id="reg-feature-chart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; border-top: 1px solid var(--glass-border); padding-top: 1.5rem;">
+                <div class="form-group">
+                    <label for="reg-predict-input">Features for Prediction (comma separated)</label>
+                    <input type="text" id="reg-predict-input"
+                        placeholder="e.g. 0.038, 0.05, 0.061, 0.02, -0.04, 0.01, 0.03, -0.01, 0.02, 0.05">
+                </div>
+                <button class="btn-secondary" onclick="predictRegression()" style="width: 100%;">
+                    Predict Value
+                </button>
+                <div class="prediction-result" id="reg-pred-out"></div>
+            </div>
+        </div>
+
+        <!-- Classification Card -->
+        <div class="card">
+            <h2><i class="fa-solid fa-layer-group"></i> Classification Algorithms</h2>
+
+            <div class="form-group">
+                <label for="clf-dataset-type">Dataset Source</label>
+                <select id="clf-dataset-type" onchange="toggleDatasetInput('clf')">
+                    <option value="default">Default Example (Iris Dataset)</option>
+                    <option value="upload">Upload Custom CSV</option>
+                </select>
+            </div>
+
+            <div class="form-group hidden" id="clf-upload-group">
+                <label for="clf-file">Upload CSV File</label>
+                <input type="file" id="clf-file" accept=".csv">
+
+                <label for="clf-target-col" style="margin-top: 10px;">Target Column Name</label>
+                <input type="text" id="clf-target-col" placeholder="Name of column to predict">
+            </div>
+
+            <div class="form-group">
+                <label for="clf-model-type">Select Algorithm</label>
+                <select id="clf-model-type">
+                    <option value="logistic">Logistic Regression</option>
+                    <option value="random_forest">Random Forest Classifier</option>
+                    <option value="decision_tree">Decision Tree Classifier</option>
+                    <option value="gradient_boosting">Gradient Boosting Classifier</option>
+                    <option value="svc">Support Vector Classifier (SVC)</option>
+                    <option value="knn">K-Nearest Neighbors Classifier</option>
+                </select>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-primary" id="btn-train-clf" onclick="trainClassification()">
+                    <span>Train & Evaluate Model</span>
+                    <div class="loading" id="load-train-clf"></div>
+                </button>
+            </div>
+
+            <div class="results-area">
+                <h3>Model Metrics</h3>
+                <div class="result-content" id="clf-metrics-out">Awaiting training...</div>
+
+                <div id="clf-charts-container" style="display: none; margin-top: 1.5rem;">
+                    <h4 style="margin-bottom: 10px; color: var(--text-color);">Confusion Matrix</h4>
+                    <div id="clf-confusion-matrix" style="overflow-x: auto;"></div>
+
+                    <div id="clf-feature-importance-wrapper" style="display: none; margin-top: 1.5rem;">
+                        <h4 style="margin-bottom: 10px; color: var(--text-color);">Feature Importance (Top 10)</h4>
+                        <canvas id="clf-feature-chart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; border-top: 1px solid var(--glass-border); padding-top: 1.5rem;">
+                <div class="form-group">
+                    <label for="clf-predict-input">Features for Prediction (comma separated)</label>
+                    <input type="text" id="clf-predict-input" placeholder="e.g. 5.1, 3.5, 1.4, 0.2">
+                </div>
+                <button class="btn-secondary" onclick="predictClassification()" style="width: 100%;">
+                    Predict Class
+                </button>
+                <div class="prediction-result" id="clf-pred-out"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Operation successful</div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

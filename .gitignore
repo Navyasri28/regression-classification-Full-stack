@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env
+
+# Data
+*.csv
+# (Keeping datasets if you want them pushed, but usually good to ignore large ones. 
+# For this project, the user might want the example csv if it exists, 
+# but I see backend/ requirements.txt and backend/ml_models.py but no csv files yet.)
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS
+Thumbs.db
+.DS_Store
